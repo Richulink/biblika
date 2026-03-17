@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/nav_study">
+
+    <fragment
+        android:id="@+id/nav_bible"
+        android:name="com.example.biblikalearn.ui.home.BibleFragment"
+        tools:layout="@layout/fragment_bible" />
+
+    <fragment
+        android:id="@+id/nav_learn"
+        android:name="com.example.biblikalearn.ui.learn.LearnFragment"
+        android:label="@string/menu_gallery"
+        tools:layout="@layout/fragment_learn_list">
+        <action
+            android:id="@+id/action_learnFragment_to_examFragment"
+            app:destination="@id/examFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/examFragment"
+        android:name="com.example.biblikalearn.ui.learn.ExamFragment"
+        android:label="ExamFragment">
+        <argument
+            android:name="selectedId"
+            app:argType="integer" />
+    </fragment>
+
+
+
+
+    <!--para borrar -->
+    <fragment
+        android:id="@+id/nav_slideshow"
+        android:name="com.example.biblikalearn.ui.slideshow.SlideshowFragment"
+        android:label="@string/menu_slideshow"
+        tools:layout="@layout/fragment_slideshow" />
+
+    <fragment
+        android:id="@+id/nav_study"
+        android:name="com.example.biblikalearn.ui.study.StudiesFragment"
+        android:label="Estudios"
+        tools:layout="@layout/fragment_studies">
+        <action
+            android:id="@+id/action_studiesFragment_to_studyDetailFragment"
+            app:destination="@id/studyDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/studyDetailFragment"
+        android:name="com.example.biblikalearn.ui.study.StudyDetailFragment"
+        android:label="Detalle del Estudio"
+        tools:layout="@layout/fragment_study_detail">
+        <argument
+            android:name="studyId"
+            app:argType="integer" />
+        <argument
+            android:name="studyTitle"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="studyDescription"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+
+
+
+
+</navigation>

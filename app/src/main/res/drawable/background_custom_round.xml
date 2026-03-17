@@ -1,0 +1,9 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <!-- Color de fondo oscuro semi-transparente -->
+    <solid android:color="?attr/background_custom"/> <!-- negro con 50% de opacidad -->
+
+    <!-- Bordes redondeados -->
+    <corners android:radius="60dp"/>
+</shape>

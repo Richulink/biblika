@@ -1,0 +1,72 @@
+<resources>
+
+    <style name="Widget.Theme.Biblia.ButtonBar.Fullscreen" parent="">
+        <item name="android:background">@color/black_overlay</item>
+        <item name="android:buttonBarStyle">?android:attr/buttonBarStyle</item>
+    </style>
+
+    <style name="Widget.SearchBar" parent="Widget.Material3.TextInputLayout.FilledBox.Dense">
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="boxBackgroundMode">filled</item>
+        <item name="boxBackgroundColor">?attr/background_custom</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.RoundedSearch</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.RoundedSearch" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+
+    <style name="ToolbarTitleBoldCustomFont" parent="@style/TextAppearance.Material3.TitleMedium">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/text</item>
+        <item name="android:textSize">20sp</item>
+
+    </style>
+
+
+
+    <style name="TransparentExpandedTitle" parent="@style/TextAppearance.AppCompat.Title">
+        <item name="android:textColor">@android:color/transparent</item>
+    </style>
+
+    <style name="CollapsedTitleStyle" parent="@style/TextAppearance.AppCompat.Title">
+        <item name="android:textColor">?attr/text</item>
+    </style>
+
+    <style name="RoundedImageStyle">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="AvatarShapeStyle">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="ToolbarTitleStyle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+<!--bottomsheet-->
+    <style name="FullScreenBottomSheetDialog" parent="Theme.Material3.DayNight.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/FullScreenBottomSheetStyle</item>
+    </style>
+
+    <style name="FullScreenBottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay_NoCorners</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay_NoCorners">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+
+
+</resources>

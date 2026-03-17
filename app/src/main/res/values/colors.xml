@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="avatar_yellow">#CF9116</color>
+    <color name="avatar_yellow_background">#F4DEA7</color>
+    <color name="avatar_yellow_text">#714502</color>
+    <color name="primary_light_">#CF9116</color>
+    <color name="primary_night_">#F4DEA7</color>
+
+
+    <color name="background_init">#000000</color>
+    <color name="primary_light">#6600EA</color>
+    <color name="primary_night">#6600EA</color>
+
+
+
+    <color name="background_custom_light">#FFFFFF</color>
+    <color name="background_custom_night">#242429</color>
+
+    <color name="background_night">#131315</color>
+    <color name="background_light">#EEEEEE</color>
+
+    <color name="card_light">#FFFFFF</color>
+    <color name="card_night">#2E2D2D</color>
+
+
+    <color name="translucin_light">#8BDCDCDC</color>
+    <color name="translucin_light_2">#9CDCDCDC</color>
+    <color name="translucin_night">#9E000000</color>
+    <color name="translucin_night_2">#D3000000</color>
+
+
+
+    <color name="memo_red">#F44336</color>
+    <color name="memo_pink">#E91E63</color>
+    <color name="memo_purple">#9C27B0</color>
+    <color name="memo_deep_purple">#673AB7</color>
+    <color name="memo_indigo">#3F51B5</color>
+    <color name="memo_blue">#2196F3</color>
+    <color name="memo_light_blue">#03A9F4</color>
+    <color name="memo_cyan">#00BCD4</color>
+    <color name="memo_teal">#009688</color>
+    <color name="memo_green">#4CAF50</color>
+    <color name="memo_light_green">#8BC34A</color>
+    <color name="memo_lime">#CDDC39</color>
+    <color name="memo_yellow">#FFEB3B</color>
+
+    <color name="memo_amber">#A8A8A8</color>
+
+    <color name="memo_orange">#FF9800</color>
+    <color name="memo_deep_orange">#FF5722</color>
+    <color name="memo_brown">#795548</color>
+    <color name="memo_gray">#525252</color>
+    <color name="memo_blue_gray">#607D8B</color>
+
+    <color name="green">#00EE5F</color>
+    <color name="red_night">#E91E63</color>
+    <color name="red_light">#490A1F</color>
+
+
+    <color name="text_night">#FFFFFF</color>
+    <color name="text_light">#000000</color>
+
+    <color name="text_1_night">#D8D8D8</color>
+    <color name="text_1_light">#1B1A1A</color>
+
+    <color name="text_2_night">#A8A8A8</color>
+    <color name="text_2_light">#1E1E1E</color>
+
+    <color name="text_3_night">#676767</color>
+    <color name="text_3_light">#252525</color>
+
+    <color name="text_4_night">#787878</color>
+    <color name="text_4_light">#555454</color>
+
+    <color name="text_question_night">#E4D3FC</color>
+    <color name="text_question_light">#1B1229</color>
+
+
+    <color name="border_light">#35254A</color>
+    <color name="border_night">#A066F1</color>
+
+    <color name="open">#4DC7F7</color>    <!--  <color name="open">#57A2F3</color> -->
+    <color name="close">#BF838383</color>
+    <color name="blue">#041EFF</color>
+    <color name="indigo">#8902FF</color>
+
+    <color name="purple_500">#A066F1</color>
+
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#DFC9FF</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="light_blue_600">#FF039BE5</color>
+    <color name="light_blue_900">#FF01579B</color>
+    <color name="light_blue_A200">#FF40C4FF</color>
+    <color name="light_blue_A400">#FF00B0FF</color>
+    <color name="black_overlay">#66000000</color>
+</resources>

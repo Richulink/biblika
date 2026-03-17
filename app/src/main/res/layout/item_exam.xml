@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/itemExamRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_gravity="center">
+
+        <!-- Intro -->
+        <include
+            android:id="@+id/introContainer"
+            layout="@layout/layout_intro"/>
+
+        <!-- Cuestionario -->
+        <include
+            android:id="@+id/questionContainer"
+            layout="@layout/layout_questionnaire"/>
+    </LinearLayout>
+</ScrollView>

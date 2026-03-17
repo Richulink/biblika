@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="fab_margin">48dp</dimen>
+
+    <dimen name="pageMargin">18dp</dimen>
+    <dimen name="offset">34dp</dimen>
+</resources>

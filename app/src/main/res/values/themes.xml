@@ -1,0 +1,52 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.BiblikaLearn" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <item name="red">@color/red_light</item>
+        <item name="night_border">@color/border_night</item>
+        <item name="text">@color/text_light</item>
+        <item name="text_1">@color/text_1_light</item>
+        <item name="text_2">@color/text_2_light</item>
+        <item name="text_3">@color/text_3_light</item>
+        <item name="text_4">@color/text_4_light</item>
+        <item name="text_question">@color/text_question_light</item>
+
+        <item name="colorPrimary">@color/primary_light</item>
+        <item name="colorPrimaryVariant">@color/white</item>
+        <item name="colorOnPrimary">@color/black</item>
+
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="colorSecondaryVariant">@color/teal_200</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="translucin">@color/translucin_light</item>
+        <item name="translucin_2">@color/translucin_light_2</item>
+        <item name="background_fragment">@color/background_light</item>
+        <item name="background_custom">@color/background_custom_light</item>
+        <item name="card_color_button">@color/card_light</item>
+
+
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">?attr/background_fragment</item>
+        <item name="android:navigationBarColor">?attr/background_fragment</item>
+        <!-- <item name="android:windowTranslucentNavigation">true</item>-->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+
+
+    <style name="CustomNavigationView" parent="Widget.Material3.NavigationView">
+        <item name="android:background">?attr/background_fragment</item>
+        <item name="itemIconTint">@color/nav_item_color</item>
+        <item name="itemTextColor">@color/nav_item_color</item>
+    </style>
+
+
+    <style name="Theme.BiblikaLearn.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="Theme.BiblikaLearn.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+    <style name="Theme.BiblikaLearn.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+</resources>

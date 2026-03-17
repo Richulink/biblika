@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="text" format="reference" />
+
+    <attr name="red" format="reference" />
+
+    <attr name="text_1" format="reference" />
+    <attr name="text_2" format="reference" />
+    <attr name="text_3" format="reference" />
+    <attr name="text_4" format="reference" />
+    <attr name="text_question" format="reference" />
+    <attr name="translucin" format="reference" />
+    <attr name="translucin_2" format="reference" />
+    <attr name="night_border" format="reference" />
+    <attr name="background_custom" format="reference" />
+    <attr name="background_fragment" format="reference" />
+    <attr name="card_color_button" format="reference" />
+    <declare-styleable name="FullscreenAttrs">
+        <attr name="fullscreenBackgroundColor" format="color" />
+        <attr name="fullscreenTextColor" format="color" />
+    </declare-styleable>
+</resources>
