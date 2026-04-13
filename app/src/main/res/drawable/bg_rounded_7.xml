@@ -1,0 +1,8 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- Color de fondo -->
+    <solid android:color="?attr/background_custom_2"/>
+    <!-- Esquinas redondeadas -->
+    <corners android:radius="7dp" />
+
+</shape>

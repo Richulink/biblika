@@ -3,8 +3,66 @@ package com.example.biblikalearn.ui.db
 import com.example.biblikalearn.ui.data.BibleItem
 import com.example.biblikalearn.ui.data.Study
 import com.example.biblikalearn.ui.data.StudySection
+import com.example.biblikalearn.ui.study.data.Task
 
 class BibleRepository(private val helper: ExamDatabaseHelper) {
+
+    fun addTask(studyId: Int, title: String): Long {
+        val db = helper.openDatabase(readOnly = false)
+        val stmt = db.compileStatement(
+            "INSERT INTO tasks (study_id, title, created_at, completed) VALUES (?, ?, ?, ?)"
+        )
+        stmt.bindLong(1, studyId.toLong())
+        stmt.bindString(2, title)
+        stmt.bindLong(3, System.currentTimeMillis())
+        stmt.bindLong(4, 0) // pendiente
+        val id = stmt.executeInsert()
+        db.close()
+        return id
+    }
+
+    fun getTasksForStudy(studyId: Int): List<Task> {
+        val db = helper.openDatabase()
+        val cursor = db.query(
+            "tasks",
+            arrayOf("id", "study_id", "title", "created_at", "completed"),
+            "study_id=?",
+            arrayOf(studyId.toString()),
+            null, null, "created_at DESC"
+        )
+        val tasks = mutableListOf<Task>()
+        while (cursor.moveToNext()) {
+            tasks.add(
+                Task(
+                    id = cursor.getInt(0),
+                    studyId = cursor.getInt(1),
+                    title = cursor.getString(2),
+                    createdAt = cursor.getLong(3),
+                    completed = cursor.getInt(4) == 1
+                )
+            )
+        }
+        cursor.close()
+        db.close()
+        return tasks
+    }
+
+    fun toggleTaskCompletion(taskId: Int, completed: Boolean) {
+        val db = helper.openDatabase(readOnly = false)
+        val stmt = db.compileStatement("UPDATE tasks SET completed=? WHERE id=?")
+        stmt.bindLong(1, if (completed) 1 else 0)
+        stmt.bindLong(2, taskId.toLong())
+        stmt.executeUpdateDelete()
+        db.close()
+    }
+    fun deleteTask(taskId: Int) {
+        val db = helper.openDatabase(readOnly = false)
+        val stmt = db.compileStatement("DELETE FROM tasks WHERE id=?")
+        stmt.bindLong(1, taskId.toLong())
+        stmt.executeUpdateDelete()
+        db.close()
+    }
+
 
 
     fun saveStudy(title: String, description: String?, tags: String?): Long {
@@ -90,6 +148,20 @@ class BibleRepository(private val helper: ExamDatabaseHelper) {
         return id
     }
 
+    fun getSectionCount(studyId: Int): Int {
+        val db = helper.openDatabase()
+        val cursor = db.rawQuery(
+            "SELECT COUNT(*) FROM study_sections WHERE study_id = ?",
+            arrayOf(studyId.toString())
+        )
+        var count = 0
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0)
+        }
+        cursor.close()
+        db.close()
+        return count
+    }
     fun getSections(studyId: Int): List<StudySection> {
         val db = helper.openDatabase()
         val cursor = db.query(

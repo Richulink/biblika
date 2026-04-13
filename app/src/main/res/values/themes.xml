@@ -2,9 +2,14 @@
     <!-- Base application theme. -->
     <style name="Theme.BiblikaLearn" parent="Theme.Material3.DayNight.NoActionBar">
 
+        <item name="item_card_inner">@color/item_card_inner_light</item>
+        <item name="item_card_stroke">@color/item_card_stroke_light</item>
+        <item name="primary">@color/primary_item_light</item>
+
         <item name="red">@color/red_light</item>
         <item name="night_border">@color/border_night</item>
         <item name="text">@color/text_light</item>
+        <item name="text_invert">@color/text_invert_light</item>
         <item name="text_1">@color/text_1_light</item>
         <item name="text_2">@color/text_2_light</item>
         <item name="text_3">@color/text_3_light</item>
@@ -23,6 +28,7 @@
         <item name="translucin_2">@color/translucin_light_2</item>
         <item name="background_fragment">@color/background_light</item>
         <item name="background_custom">@color/background_custom_light</item>
+        <item name="background_custom_2">@color/background_custom_light_2</item>
         <item name="card_color_button">@color/card_light</item>
 
 

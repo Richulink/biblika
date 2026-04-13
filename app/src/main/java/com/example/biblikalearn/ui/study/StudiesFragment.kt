@@ -31,57 +31,70 @@ class StudiesFragment : Fragment() {
     private lateinit var adapter: StudiesAdapter
     private lateinit var appBar: AppBarLayout
     private lateinit var parallaxText: TextView
+    private lateinit var toolbar: MaterialToolbar
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         val view = inflater.inflate(R.layout.fragment_studies, container, false)
 
-
         repository = BibleRepository(ExamDatabaseHelper(requireContext()))
-        adapter = StudiesAdapter(onClick = { study ->
-            findNavController().navigate(
-                R.id.action_studiesFragment_to_studyDetailFragment,
-                bundleOf(
-                    "studyId" to study.id,
-                    "studyTitle" to study.title,
-                    "studyDescription" to study.description,
-                    "studyCreatedAt" to study.createdAt,   // Long se pasa directo
-                    "studyTags" to study.tags              // String? se pasa directo
+
+        adapter = StudiesAdapter(
+            onClick = { study ->
+                findNavController().navigate(
+                    R.id.action_studiesFragment_to_studyDetailFragment,
+                    bundleOf(
+                        "studyId" to study.id,
+                        "studyTitle" to study.title,
+                        "studyDescription" to study.description,
+                        "studyCreatedAt" to study.createdAt,
+                        "studyTags" to study.tags
+                    )
                 )
-            )
-
-        }, onEdit = { study ->
-            val bottomSheet = EditStudyBottomSheet(study) { updated ->
-                repository.updateStudy(updated)
+            },
+            onEdit = { study ->
+                val bottomSheet = EditStudyBottomSheet(study) { updated ->
+                    repository.updateStudy(updated)
+                    loadStudies()
+                }
+                bottomSheet.show(parentFragmentManager, "EditStudyBottomSheet")
+            },
+            onDelete = { study ->
+                repository.deleteStudy(study.id)
                 loadStudies()
-            }
-            bottomSheet.show(parentFragmentManager, "EditStudyBottomSheet")
-        }, onDelete = { study ->
-            repository.deleteStudy(study.id)
-            loadStudies()
-        })
-
+            },
+            onDeleteTask = { task ->
+                repository.deleteTask(task.id)
+                loadStudies()
+            },
+            onToggleTask = { task, isChecked ->
+                repository.toggleTaskCompletion(task.id, isChecked)
+                loadStudies()
+            },
+            repository = repository
+        )
 
         val recycler = view.findViewById<RecyclerView>(R.id.recyclerStudies)
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
 
+        toolbar = view.findViewById(R.id.headerToolbar)
+
         if (ensureStudiesTable()) {
             loadStudies()
         } else {
             adapter.submitList(emptyList())
+            toolbar.subtitle = "0 estudios guardados"
         }
 
-
         // Toolbar con búsqueda
-        val toolbar = view.findViewById<MaterialToolbar>(R.id.headerToolbar)
-
         toolbar.setNavigationOnClickListener {
             val drawerLayout =
                 requireActivity().findViewById<DrawerLayout>(R.id.drawer_layout)
             drawerLayout.openDrawer(GravityCompat.START)
-
         }
+
         toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.action_search -> {
@@ -90,10 +103,11 @@ class StudiesFragment : Fragment() {
                         if (searchContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
                     true
                 }
+
                 R.id.action_new -> {
                     val bottomSheet = CreateStudyBottomSheet { title, description, tags ->
                         repository.saveStudy(title, description, tags)
-                        loadStudies()
+                        loadStudies() // refresca lista y subtítulo
                     }
                     bottomSheet.show(parentFragmentManager, "CreateStudyBottomSheet")
                     true
@@ -101,14 +115,15 @@ class StudiesFragment : Fragment() {
 
                 else -> false
             }
-
         }
 
         val searchEdit = view.findViewById<TextInputEditText>(R.id.editSearch)
         searchEdit.addTextChangedListener { text ->
-            adapter.submitList(repository.getStudies().filter {
+            val filtered = repository.getStudies().filter {
                 it.title.contains(text.toString(), ignoreCase = true)
-            })
+            }
+            adapter.submitList(filtered)
+            toolbar.subtitle = "${filtered.size} estudios encontrados"
         }
 
         return view
@@ -140,10 +155,10 @@ class StudiesFragment : Fragment() {
         return exists
     }
 
-
     private fun loadStudies() {
         val studies = repository.getStudies()
         adapter.submitList(studies)
+        toolbar.subtitle = "${studies.size} estudios guardados"
     }
 }
 

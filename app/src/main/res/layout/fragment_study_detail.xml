@@ -1,13 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:background="?attr/background_fragment"
     android:fitsSystemWindows="true"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.study.StudyDetailFragment">
+    android:layout_height="match_parent">
 
     <!-- Toolbar fijo -->
     <com.google.android.material.appbar.MaterialToolbar
@@ -16,91 +13,15 @@
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/background_fragment"
         app:menu="@menu/menu_section"
+        android:gravity="start"
         app:navigationIcon="@drawable/ic_menu"
         app:titleTextAppearance="@style/ToolbarTitleStyle"
-        app:titleCentered="true" />
+        app:subtitleTextAppearance="@style/ToolbarSubtitleSmall"
+        />
 
-    <!-- Scroll compartido -->
-    <androidx.core.widget.NestedScrollView
-        android:background="?attr/background_fragment"
+    <!-- Pager para portada + secciones -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerSections"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
-
-        <LinearLayout
-            android:orientation="vertical"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <LinearLayout
-                android:id="@+id/foregroundCardHeader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone"
-                android:gravity="center_horizontal">
-                <TextView
-                    android:id="@+id/textSectionDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="serif"
-                    android:textSize="16sp"
-                    android:textColor="?attr/text_2"
-                    android:gravity="start"
-                    android:text="28-3-12"
-                    android:layout_marginTop="10dp"/>
-                <!-- Título destacado, centrado -->
-                <TextView
-                    android:id="@+id/studyTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textStyle="bold"
-                    android:fontFamily="serif"
-                    android:textSize="28sp"
-                    android:gravity="center"
-                    android:layout_marginTop="20dp"
-                    android:text="Título sección destacado"/>
-
-                <!-- Subtítulo que acompaña, también centrado -->
-                <TextView
-                    android:id="@+id/stutySubtitleContent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:fontFamily="serif"
-                    android:text="Contenido sección"
-                    android:layout_marginTop="5dp"/>
-                <TextView
-                    android:id="@+id/textSectionTags"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="serif"
-                    android:textSize="16sp"
-                    android:textColor="?attr/text_2"
-                    android:gravity="end"
-                    android:textStyle="bold|italic"
-                    android:layout_marginTop="10dp"/>
-
-                <TextView
-                    android:id="@+id/textIndexes"
-                    android:fontFamily="serif"
-                    android:textSize="14sp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Contenido sección"
-                    android:layout_marginVertical="50dp"/>
-            </LinearLayout>
-
-            <!-- RecyclerView dentro del scroll -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerSections"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                android:clipToPadding="false"
-                android:paddingBottom="100dp"
-                android:layout_marginHorizontal="10dp"/>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+        android:layout_height="match_parent"/>
 </LinearLayout>

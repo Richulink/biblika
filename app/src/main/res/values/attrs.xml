@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <attr name="primary" format="reference" />
+
     <attr name="text" format="reference" />
+    <attr name="text_invert" format="reference" />
+
+    <attr name="item_card_stroke" format="reference" />
+    <attr name="item_card_inner" format="reference" />
 
     <attr name="red" format="reference" />
 
@@ -13,6 +20,7 @@
     <attr name="translucin_2" format="reference" />
     <attr name="night_border" format="reference" />
     <attr name="background_custom" format="reference" />
+    <attr name="background_custom_2" format="reference" />
     <attr name="background_fragment" format="reference" />
     <attr name="card_color_button" format="reference" />
     <declare-styleable name="FullscreenAttrs">

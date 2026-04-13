@@ -1,20 +1,32 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.BiblikaLearn" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <item name="primary">@color/primary_night_</item>
+        <item name="colorPrimary">@color/primary_night</item>
+
         <item name="background_fragment">@color/background_night</item>
         <item name="background_custom">@color/background_custom_night</item>
+        <item name="background_custom_2">@color/background_custom_night_2</item>
         <item name="card_color_button">@color/card_night</item>
+
+        <item name="item_card_inner">@color/item_card_inner_night</item>
+        <item name="item_card_stroke">@color/item_card_stroke_night</item>
+
+
 
         <item name="red">@color/red_night</item>
         <item name="night_border">@color/border_night</item>
         <item name="text">@color/text_night</item>
+        <item name="text_invert">@color/text_invert_night</item>
+
         <item name="text_1">@color/text_1_night</item>
         <item name="text_2">@color/text_2_night</item>
         <item name="text_3">@color/text_3_night</item>
         <item name="text_4">@color/text_4_night</item>
         <item name="text_question">@color/text_question_night</item>
 
-        <item name="colorPrimary">@color/primary_night</item>
+
         <item name="colorPrimaryVariant">@color/white</item>
         <item name="colorOnPrimary">@color/black</item>
 

@@ -15,8 +15,8 @@
         android:layout_height="?attr/actionBarSize"
         app:menu="@menu/menu_studies"
         app:navigationIcon="@drawable/ic_menu"
-        app:title="Biblika"
-        app:subtitle="Estudios"
+        app:title="Mis estudios"
+        app:subtitle="12 estudios guardados"
         app:titleTextColor="?attr/text_1"
         app:subtitleTextColor="?attr/text_2"
         app:subtitleTextAppearance="@style/TextAppearance.Material3.BodySmall"
@@ -26,35 +26,62 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:layout_marginTop="20dp"
-
+        android:layout_marginTop="10dp"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
         >
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/searchContainer"
-            style="@style/Widget.SearchBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="20dp"
+            android:layout_marginHorizontal="20dp"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+            app:startIconDrawable="@drawable/ic_search"
+            app:startIconTint="?attr/text_2"
+            app:boxBackgroundColor="?attr/background_custom"
+            app:boxStrokeWidth="0.5dp"
             android:visibility="gone"
-            android:hint="Buscar por título/autor">
+            app:shapeAppearanceOverlay="@style/RoundedTextField"
+            app:hintEnabled="false">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:backgroundTint="?attr/card_color_button"
-                android:inputType="text" />
+                android:hint="Buscar"
+                android:inputType="text"
+                android:backgroundTint="?attr/background_custom"/>
         </com.google.android.material.textfield.TextInputLayout>
+
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerStudies"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:layout_marginTop="10dp"
             android:fadeScrollbars="true"
             android:overScrollMode="never"
             android:paddingBottom="80dp"
+            android:paddingHorizontal="15dp"
             android:scrollbars="vertical" />
     </LinearLayout>
 </LinearLayout>
+
+
+
+    <!--
+    <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnIconText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_margin="10dp"
+                    android:text="Filtrar"
+                    android:textColor="?attr/text_invert"
+                    app:icon="@drawable/ic_filter"
+                    app:iconTint="?attr/text_invert"
+                    app:backgroundTint="?attr/text"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="8dp"/>
+    -->

@@ -114,9 +114,6 @@ class LearnFragment : Fragment() {
             }
         }
 
-
-        // 🔗 Conectar el indicador al ViewPager
-        binding.indicator.setViewPager(binding.viewPager)
     }
 
 

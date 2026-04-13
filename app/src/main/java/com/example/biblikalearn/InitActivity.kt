@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.util.TypedValue
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.startActivity
@@ -16,10 +17,13 @@ class InitActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_init)
 
-        // Aplicar colores de la app al status y navigation bar
-        val primaryColor = ContextCompat.getColor(this, R.color.primary_light)
-        window.statusBarColor = primaryColor
-        window.navigationBarColor = primaryColor
+        val typedValue = TypedValue()
+        theme.resolveAttribute(R.attr.background_custom, typedValue, true)
+        val color = ContextCompat.getColor(this, typedValue.resourceId)
+
+// Aplicar a status y navigation bar
+        window.statusBarColor = color
+        window.navigationBarColor = color
 
         val dbFile = getDatabasePath("exam.db")
 

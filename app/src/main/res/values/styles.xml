@@ -48,10 +48,19 @@
 
     <style name="ToolbarTitleStyle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
         <item name="android:textSize">14sp</item>
-        <item name="android:textStyle">bold</item>
         <item name="android:ellipsize">end</item>
         <item name="android:singleLine">true</item>
     </style>
+
+
+
+    <style name="ToolbarSubtitleSmall" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textSize">12sp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">?attr/text_3</item>
+    </style>
+
 
 <!--bottomsheet-->
     <style name="FullScreenBottomSheetDialog" parent="Theme.Material3.DayNight.BottomSheetDialog">
@@ -65,6 +74,11 @@
     <style name="ShapeAppearanceOverlay_NoCorners">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="RoundedTextField" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50dp</item>
     </style>
 
 

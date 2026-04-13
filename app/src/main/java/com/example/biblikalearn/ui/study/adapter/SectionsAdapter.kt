@@ -66,17 +66,6 @@ class SectionsAdapter(
             itemView.setOnLongClickListener {
                 val section = getItem(bindingAdapterPosition)
                 if (section.id == -1) {
-                 /*
-                    createStudyPdf(
-                        itemView.context,
-                        headerTitle.text.toString(),
-                        headerContent.text.toString(),
-                        date.text.toString(),
-                        tags.text.toString(),
-                        currentList.filter { it.id != -1 }
-                    )
-                  */
-
                     val generator = StudyPdfGenerator(
                         itemView.context,
                         headerTitle.text.toString(),
@@ -311,3 +300,13 @@ class SectionsAdapter(
 
 
 }
+/*
+               createStudyPdf(
+                   itemView.context,
+                   headerTitle.text.toString(),
+                   headerContent.text.toString(),
+                   date.text.toString(),
+                   tags.text.toString(),
+                   currentList.filter { it.id != -1 }
+               )
+             */
