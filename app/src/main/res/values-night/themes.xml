@@ -38,8 +38,8 @@
         <item name="translucin_2">@color/translucin_night_2</item>
 
 
-        <item name="android:statusBarColor">?attr/background_fragment</item>
-        <item name="android:navigationBarColor">?attr/background_fragment</item>
+        <item name="android:statusBarColor">?attr/background_custom</item>
+        <item name="android:navigationBarColor">?attr/translucin_2</item>
         <!-- <item name="android:windowTranslucentNavigation">true</item>-->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
 

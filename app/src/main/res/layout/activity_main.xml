@@ -19,7 +19,7 @@
         android:id="@+id/nav_view"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="?attr/background_custom"
+        android:background="?attr/background_custom_2"
         android:layout_width="230dp"
         android:fitsSystemWindows="true"
         app:headerLayout="@layout/nav_header_main"

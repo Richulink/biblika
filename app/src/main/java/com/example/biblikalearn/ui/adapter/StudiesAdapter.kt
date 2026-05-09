@@ -1,39 +1,33 @@
 package com.example.biblikalearn.ui.adapter
 
-import android.content.Context
-import android.graphics.drawable.ColorDrawable
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.format.DateUtils
-import android.text.style.ForegroundColorSpan
-import android.util.TypedValue
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
-import androidx.core.view.forEach
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.biblikalearn.R
 import com.example.biblikalearn.ui.data.Study
 import com.example.biblikalearn.ui.db.BibleRepository
+import com.example.biblikalearn.ui.study.adapter.SectionChipAdapter
 import com.example.biblikalearn.ui.study.adapter.TasksAdapter
+import com.example.biblikalearn.ui.study.data.CoverManager
 import com.example.biblikalearn.ui.study.data.Task
-import com.google.android.material.button.MaterialButton
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.Date
+import com.example.biblikalearn.ui.study.sheeties.CoverBottomSheet
 import java.util.concurrent.TimeUnit
 
 class StudiesAdapter(
@@ -48,6 +42,7 @@ class StudiesAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StudyViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_study, parent, false)
+
         return StudyViewHolder(view)
     }
 
@@ -56,152 +51,271 @@ class StudiesAdapter(
     }
 
     inner class StudyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+
         private val title: TextView = itemView.findViewById(R.id.textTitle)
-        private val tags: TextView = itemView.findViewById(R.id.textTags)
+        private val textTitleOverlay: TextView = itemView.findViewById(R.id.textTitleOverlay)
+        private val textDescription: TextView = itemView.findViewById(R.id.textDescriptionOverlay)
         private val date: TextView = itemView.findViewById(R.id.textDate)
         private val sectionsCount: TextView = itemView.findViewById(R.id.textSectionsCount)
-        private val btnEdit: ImageButton = itemView.findViewById(R.id.btnEditStudy)
-        private val btnDelete: ImageButton = itemView.findViewById(R.id.btnDeleteStudy)
-        // private val btnAddTask: LinearLayout = itemView.findViewById(R.id.btnAddTask)
-        private val foreground: LinearLayout = itemView.findViewById(R.id.foregroundCard)
-        private val backgroundActionsSide: View = itemView.findViewById(R.id.backgroundActionsSide)
-        private val tasksRecycler: RecyclerView = itemView.findViewById(R.id.recyclerTasks)
         private val btnMore: ImageButton = itemView.findViewById(R.id.btnMore)
+        private val foreground: LinearLayout = itemView.findViewById(R.id.foregroundCard)
+        private val tasksRecycler: RecyclerView = itemView.findViewById(R.id.recyclerTasks)
+        private val coverImage: ImageView = itemView.findViewById(R.id.coverImage)
 
         private var tasksAdapter: TasksAdapter? = null
 
         fun bind(study: Study) {
-            title.text = study.title
-            tags.text = study.tags ?: ""
 
+            // =========================
+            // TEXTOS
+            // =========================
+            title.text = study.title
+            textTitleOverlay.text = study.title
+            textDescription.text = study.description ?: ""
             date.text = formatRelativeTime(study.createdAt)
 
-            // Mostrar cantidad de secciones solo si hay al menos una
-            val count = repository.getSectionCount(study.id)
-            if (count > 0) {
-                sectionsCount.visibility = View.VISIBLE
-                sectionsCount.text = " •  $count secciones"
-            } else {
-                sectionsCount.visibility = View.GONE
-            }
-
-            foreground.setOnClickListener { onClick(study) }
-
-
-
-            btnEdit.setOnClickListener { onEdit(study) }
-            btnDelete.setOnClickListener {
-                AlertDialog.Builder(itemView.context)
-                    .setTitle("Eliminar estudio")
-                    .setMessage("¿Estás seguro de que querés borrar este estudio?")
-                    .setPositiveButton("Sí") { _, _ -> onDelete(study) }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
-            }
-
-            tasksAdapter = TasksAdapter(
-                onDelete = { task ->
-                    onDeleteTask(task)
-                    val updatedTasks = repository.getTasksForStudy(task.studyId)
-                    tasksAdapter?.submitList(updatedTasks)
-                },
-                onToggle = { task, isChecked ->
-                    onToggleTask(task, isChecked)
-                    val updatedTasks = repository.getTasksForStudy(task.studyId)
-                    tasksAdapter?.submitList(updatedTasks)
-                }
+            // =========================
+            // LOG DEBUG
+            // =========================
+            Log.d(
+                "STUDY_BIND_DEBUG",
+                """
+                id=${study.id}
+                fontIndex=${study.fontIndex}
+                imageCover=${study.imageCover}
+                fontSize=${study.fontSize}
+                """.trimIndent()
             )
 
-            tasksRecycler.layoutManager = LinearLayoutManager(itemView.context)
-            tasksRecycler.adapter = tasksAdapter
+            // =========================
+            // COVER IMAGE
+            // =========================
+            val coverIndex = study.imageCover
+            val drawableRes = CoverManager.getDrawableRes(coverIndex)
 
-// Crear DividerItemDecoration con orientación vertical
-            val divider = DividerItemDecoration(itemView.context, LinearLayoutManager.VERTICAL)
+            Glide.with(itemView.context)
+                .load(drawableRes)
+                .placeholder(R.drawable.acua_variante5)
+                .into(coverImage)
 
-// Asignar el drawable personalizado (res/drawable/divider.xml)
-            ContextCompat.getDrawable(itemView.context, R.drawable.divider)?.let { drawable ->
-                divider.setDrawable(drawable)
+            // =========================
+            // DETECTAR SOLID (COLOR UI)
+            // =========================
+            val resName = try {
+                itemView.context.resources.getResourceEntryName(drawableRes)
+            } catch (e: Exception) {
+                ""
             }
 
-// Agregarlo al RecyclerView
-            tasksRecycler.addItemDecoration(divider)
+            val isSolid = resName.startsWith("solid")
 
+            Log.d(
+                "COVER_STYLE_DEBUG",
+                "studyId=${study.id} resName=$resName isSolid=$isSolid"
+            )
+
+            if (isSolid) {
+
+                textTitleOverlay.setTextColor(
+                    ContextCompat.getColor(itemView.context, android.R.color.white)
+                )
+
+                textDescription.setTextColor(
+                    ContextCompat.getColor(itemView.context, android.R.color.white)
+                )
+
+            } else {
+
+                textTitleOverlay.setTextColor(
+                    ContextCompat.getColor(itemView.context, R.color.text_3_light)
+                )
+
+                textDescription.setTextColor(
+                    ContextCompat.getColor(itemView.context, R.color.text_3_light)
+                )
+            }
+
+            // =========================
+            // APLICAR FUENTE
+            // =========================
+            val fontRes = CoverManager.fonts.getOrNull(study.fontIndex)
+
+            if (fontRes != null) {
+                val typeface = ResourcesCompat.getFont(itemView.context, fontRes)
+                textTitleOverlay.typeface = typeface
+
+                Log.d(
+                    "FONT_APPLY",
+                    "studyId=${study.id} fontIndex=${study.fontIndex} OK"
+                )
+            }
+
+            // =========================
+            // CLICK COVER
+            // =========================
+            coverImage.setOnClickListener {
+
+                Log.d(
+                    "STUDY_CLICK_DEBUG",
+                    """
+                    CLICK:
+                    id=${study.id}
+                    fontIndex=${study.fontIndex}
+                    coverIndex=${study.imageCover}
+                    """.trimIndent()
+                )
+
+                val fragment = CoverBottomSheet(
+                    currentCoverIndex = study.imageCover,
+                    currentFontIndex = study.fontIndex,
+                    currentFontSize = study.fontSize ?: "medium",
+
+                    onSelect = { selected ->
+
+                        Log.d(
+                            "COVER_FLOW",
+                            """
+                            OUTPUT:
+                            studyId=${study.id}
+                            coverIndex=${selected.coverIndex}
+                            fontIndex=${selected.fontIndex}
+                            fontSize=${selected.fontSize}
+                            """.trimIndent()
+                        )
+
+                        repository.updateStudyCover(
+                            studyId = study.id,
+                            coverIndex = selected.coverIndex,
+                            fontIndex = selected.fontIndex,
+                            fontSize = selected.fontSize
+                        )
+
+                        val updated = repository.getStudiesByTag("estudios")
+
+                        Log.d(
+                            "COVER_FLOW",
+                            "REFRESH fontIndexes=${updated.map { it.fontIndex }}"
+                        )
+
+                        submitList(updated.toList())
+                    },
+
+                    onPreview = null
+                )
+
+                fragment.show(
+                    (itemView.context as AppCompatActivity)
+                        .supportFragmentManager,
+                    "CoverBottomSheet"
+                )
+            }
+
+            // =========================
+            // SECCIONES
+            // =========================
+            val count = repository.getSectionCount(study.id)
+
+            sectionsCount.visibility =
+                if (count > 0) View.VISIBLE else View.GONE
+
+            sectionsCount.text =
+                if (count > 0) " • $count secciones" else ""
+
+            // =========================
+            // CLICK CARD
+            // =========================
+            foreground.setOnClickListener {
+                onClick(study)
+            }
+
+            // =========================
+            // TASKS
+            // =========================
+            if (tasksAdapter == null) {
+
+                tasksAdapter = TasksAdapter(
+                    onDelete = { task ->
+                        onDeleteTask(task)
+                        val updated = repository.getTasksForStudy(task.studyId)
+                        tasksAdapter?.submitList(updated)
+                        updateTasksVisibility(updated)
+                    },
+                    onToggle = { task, isChecked ->
+                        onToggleTask(task, isChecked)
+                        val updated = repository.getTasksForStudy(task.studyId)
+                        tasksAdapter?.submitList(updated)
+                        updateTasksVisibility(updated)
+                    }
+                )
+
+                tasksRecycler.layoutManager =
+                    LinearLayoutManager(itemView.context)
+
+                tasksRecycler.adapter = tasksAdapter
+            }
 
             val tasks = repository.getTasksForStudy(study.id)
             tasksAdapter?.submitList(tasks)
+            updateTasksVisibility(tasks)
 
+            // =========================
+            // MENU
+            // =========================
             btnMore.setOnClickListener { view ->
 
                 val popup = PopupMenu(view.context, view)
                 popup.menuInflater.inflate(R.menu.menu_study, popup.menu)
 
-                val theme = view.context.theme
-
-// Texto
-                val textValue = TypedValue()
-                theme.resolveAttribute(R.attr.text_2, textValue, true)
-                val textColor = textValue.data
-
-                popup.menu.forEach { menuItem ->
-                    val spannable = SpannableString(menuItem.title)
-                    spannable.setSpan(
-                        ForegroundColorSpan(textColor),
-                        0, spannable.length,
-                        Spannable.SPAN_INCLUSIVE_INCLUSIVE
-                    )
-                    menuItem.title = spannable
-                }
-
                 popup.setOnMenuItemClickListener { item ->
+
                     when (item.itemId) {
+
                         R.id.action_add_task -> {
-                            val input = EditText(itemView.context).apply { hint = "Título de la tarea" }
+
+                            val input = EditText(itemView.context)
+
                             AlertDialog.Builder(itemView.context)
                                 .setTitle("Nueva tarea")
                                 .setView(input)
                                 .setPositiveButton("Crear") { _, _ ->
-                                    val title = input.text.toString().trim()
-                                    if (title.isNotEmpty()) {
-                                        repository.addTask(study.id, title)
-                                        val updatedTasks = repository.getTasksForStudy(study.id)
-                                        tasksAdapter?.submitList(updatedTasks)
+                                    val text = input.text.toString().trim()
+                                    if (text.isNotEmpty()) {
+                                        repository.addTask(study.id, text)
+
+                                        val updated =
+                                            repository.getTasksForStudy(study.id)
+
+                                        tasksAdapter?.submitList(updated)
+                                        updateTasksVisibility(updated)
                                     }
                                 }
                                 .setNegativeButton("Cancelar", null)
                                 .show()
+
                             true
                         }
+
                         R.id.action_edit -> {
                             onEdit(study)
                             true
                         }
+
                         R.id.action_delete -> {
-                            val dialogView = LayoutInflater.from(itemView.context)
-                                .inflate(R.layout.dialog_delete_study, null)
-
-                            AlertDialog.Builder(itemView.context)
-                                .setTitle("Eliminar estudio")
-                                .setView(dialogView)
-                                .setPositiveButton("Sí") { _, _ ->
-                                    val checkBox = dialogView.findViewById<CheckBox>(R.id.checkAlsoDeleteTasks)
-                                    onDelete(study) // acá podés usar el estado del checkbox
-                                }
-                                .setNegativeButton("Cancelar", null)
-                                .show()
-
+                            onDelete(study)
                             true
                         }
+
                         else -> false
                     }
                 }
+
                 popup.show()
             }
-
-
         }
 
-        private fun dpToPx(context: Context, dp: Int): Float {
-            return dp * context.resources.displayMetrics.density
+        private fun updateTasksVisibility(tasks: List<Task>) {
+            tasksRecycler.visibility =
+                if (tasks.isEmpty()) View.GONE else View.VISIBLE
         }
 
         private fun formatRelativeTime(timestamp: Long): String {
@@ -212,27 +326,28 @@ class StudiesAdapter(
                 diffDays == 0L -> "Hoy"
                 diffDays == 1L -> "Hace un día"
                 diffDays < 7L -> "Hace $diffDays días"
-                diffDays < 14L -> "Hace una semana"
-                diffDays < 21L -> "Hace dos semanas"
-                diffDays < 28L -> "Hace tres semanas"
-                diffDays < 35L -> "Hace cuatro semanas"
-                diffDays < 60L -> "Hace un mes"
-                diffDays < 90L -> "Hace dos meses"
-                diffDays < 120L -> "Hace tres meses"
+                diffDays < 30L -> "Hace ${diffDays / 7} semanas"
                 diffDays < 365L -> "Hace ${diffDays / 30} meses"
-                diffDays < 730L -> "Hace un año"
                 else -> "Hace ${diffDays / 365} años"
             }
         }
     }
 
     class DiffCallback : DiffUtil.ItemCallback<Study>() {
-        override fun areItemsTheSame(oldItem: Study, newItem: Study) = oldItem.id == newItem.id
-        override fun areContentsTheSame(oldItem: Study, newItem: Study) = oldItem == newItem
+        override fun areItemsTheSame(oldItem: Study, newItem: Study) =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: Study, newItem: Study) =
+            oldItem == newItem
     }
 }
+/*
+    private val iconStudy: ImageView = itemView.findViewById(R.id.iconStudy)
+        private val iconNote: ImageView = itemView.findViewById(R.id.iconNote)
 
-
+            iconStudy.visibility = if (tagText.contains("estudios")) View.VISIBLE else View.GONE
+            iconNote.visibility = if (tagText.contains("notas")) View.VISIBLE else View.GONE
+ */
 
 
 /*
@@ -248,3 +363,24 @@ class StudiesAdapter(
                true
            }
             */
+
+
+/*
+  // ------------------------
+            // SECCIONES (vertical)
+            // ------------------------
+            if (sectionsAdapter == null) {
+                sectionsAdapter = SectionChipAdapter { section ->
+                    section.title?.let { Log.d("SectionClick", it) }
+                }
+
+                sectionsRecycler.layoutManager =
+                    LinearLayoutManager(itemView.context, LinearLayoutManager.VERTICAL, false)
+
+                sectionsRecycler.adapter = sectionsAdapter
+            }
+
+            val sections = repository.getSections(study.id)
+            sectionsAdapter?.submitList(sections)
+            sectionsRecycler.visibility = if (sections.isEmpty()) View.GONE else View.VISIBLE
+ */

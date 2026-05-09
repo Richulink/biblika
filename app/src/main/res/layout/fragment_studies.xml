@@ -1,35 +1,41 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:fitsSystemWindows="true"
-    android:background="?attr/background_fragment"
+
     tools:context=".ui.study.StudiesFragment">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/headerToolbar"
+    <!-- AppBar con Toolbar -->
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:menu="@menu/menu_studies"
-        app:navigationIcon="@drawable/ic_menu"
-        app:title="Mis estudios"
-        app:subtitle="12 estudios guardados"
-        app:titleTextColor="?attr/text_1"
-        app:subtitleTextColor="?attr/text_2"
-        app:subtitleTextAppearance="@style/TextAppearance.Material3.BodySmall"
-        app:titleTextAppearance="@style/ToolbarTitleBoldCustomFont" />
+        android:layout_height="wrap_content">
 
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/headerToolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:menu="@menu/menu_studies"
+            android:background="?attr/background_custom"
+            app:navigationIcon="@drawable/ic_menu"
+            app:title="Mis estudios"
+            app:subtitle="12 estudios guardados"
+            app:titleTextColor="?attr/text_1"
+            app:subtitleTextColor="?attr/text_2"
+            app:subtitleTextAppearance="@style/TextAppearance.Material3.BodySmall"
+            app:titleTextAppearance="@style/ToolbarTitleBoldCustomFont"
+            app:layout_scrollFlags="scroll|enterAlways"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Contenido scrollable -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:layout_marginTop="10dp"
         android:focusable="true"
         android:focusableInTouchMode="true"
-        >
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/searchContainer"
@@ -54,20 +60,18 @@
                 android:backgroundTint="?attr/background_custom"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerStudies"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:layout_marginTop="10dp"
             android:fadeScrollbars="true"
             android:overScrollMode="never"
             android:paddingBottom="80dp"
             android:paddingHorizontal="15dp"
-            android:scrollbars="vertical" />
+            android:scrollbars="vertical"/>
     </LinearLayout>
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
 
 
 

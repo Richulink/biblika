@@ -1,61 +1,35 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:paddingHorizontal="16dp"
-    android:background="?attr/background_fragment">
+    android:background="?attr/background_custom"
+   >
 
     <LinearLayout
         android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <TextView
-            android:id="@+id/sectionTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/cinzel_extrabold"
-            android:textColor="?attr/text_2"
-            android:textSize="20sp"
-            android:layout_marginVertical="30dp"
-            android:text="Título sección"/>
-
-
+        android:layout_height="match_parent"
+        android:paddingHorizontal="20dp"
+        >
         <LinearLayout
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal"
-            android:layout_width="match_parent"
+            android:id="@+id/menu_contain"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="right"
-            android:layout_marginVertical="20dp">
+            android:orientation="horizontal"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_rounded_10_stroke"
+            android:padding="5dp"
+            android:layout_margin="10dp">
 
-
-            <LinearLayout
-                android:layout_gravity="center_horizontal"
-                android:orientation="vertical"
+            <ImageButton
+                android:id="@+id/btnHl"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="20dp"
-               >
-                <ImageButton
-                    android:id="@+id/btnHl"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_rounded_button_2"
-                    android:padding="5dp"
-                    android:src="@drawable/ic_hightlighter"
-                    app:tint="?attr/text_3"
-
-                    android:contentDescription="Cancelar"
-                    />
-                <View
-                    android:layout_width="30dp"
-                    android:layout_height="4dp"
-                    android:background="@color/memo_blue"
-                    />
-            </LinearLayout>
-
-
+                android:background="@drawable/bg_rounded_button_2"
+                android:padding="5dp"
+                android:src="@drawable/ic_hightlighter"
+                app:tint="?attr/text_3"
+                android:contentDescription="Resaltar"/>
 
             <ImageButton
                 android:id="@+id/btnCopy"
@@ -65,21 +39,7 @@
                 android:padding="5dp"
                 android:src="@drawable/ic_copy"
                 app:tint="?attr/text_3"
-                android:layout_marginEnd="20dp"
-                android:contentDescription="Cancelar"
-                />
-            <ImageButton
-                android:id="@+id/btnPause"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_rounded_button_2"
-                android:padding="5dp"
-                android:src="@drawable/ic_pause"
-                app:tint="?attr/text"
-                android:visibility="gone"
-                android:layout_marginEnd="20dp"
-                android:contentDescription="Cancelar"
-                />
+                android:contentDescription="Copiar"/>
 
             <ImageButton
                 android:id="@+id/btnPlay"
@@ -89,9 +49,18 @@
                 android:padding="5dp"
                 android:src="@drawable/ic_play"
                 app:tint="?attr/text_3"
-                android:layout_marginEnd="20dp"
-                android:contentDescription="Cancelar"
-                />
+                android:contentDescription="Leer"/>
+
+            <ImageButton
+                android:id="@+id/btnPause"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_rounded_button_2"
+                android:padding="5dp"
+                android:src="@drawable/ic_pause"
+                app:tint="?attr/text"
+                android:visibility="gone"
+                android:contentDescription="Pausar"/>
 
             <ImageButton
                 android:id="@+id/btnEdit"
@@ -101,9 +70,7 @@
                 android:padding="5dp"
                 android:src="@drawable/ic_pen"
                 app:tint="?attr/text_3"
-                android:layout_marginEnd="20dp"
-                android:contentDescription="Cancelar"
-                />
+                android:contentDescription="Editar"/>
 
             <ImageButton
                 android:id="@+id/btnDelete"
@@ -113,22 +80,29 @@
                 android:padding="5dp"
                 android:src="@drawable/ic_delete"
                 app:tint="?attr/text_3"
-                android:layout_marginEnd="20dp"
-                android:contentDescription="Cancelar"
-                />
-
+                android:contentDescription="Borrar"/>
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/sectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textColor="?attr/text_2"
+            android:textSize="18sp"
+            android:layout_marginVertical="10dp"
+            android:text="Título sección"/>
         <View
             android:layout_width="match_parent"
             android:layout_height="0.5dp"
             android:background="?attr/text_4"
-            android:layout_marginVertical="12dp"
+
             />
         <TextView
             android:id="@+id/sectionContent"
+
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="serif"
             android:textSize="16sp"
             android:lineSpacingExtra="8dp"
             android:lineSpacingMultiplier="1.2"
@@ -138,4 +112,5 @@
             android:textIsSelectable="true"/>
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>
+<!--android:fontFamily="serif" -->

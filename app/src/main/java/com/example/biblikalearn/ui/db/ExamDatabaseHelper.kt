@@ -19,6 +19,35 @@ class ExamDatabaseHelper(private val context: Context) : SQLiteOpenHelper(
         private const val DATABASE_VERSION = 2 // subí versión para forzar onUpgrade si ya existe
     }
 
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Migraciones simples: aseguramos que todas las tablas existan
+        onCreate(db)
+    }
+
+    private fun copyDatabaseIfNeeded() {
+        val dbFile = context.getDatabasePath(dbName)
+        if (!dbFile.exists()) {
+            dbFile.parentFile?.mkdirs()
+            context.assets.open(dbName).use { input ->
+                FileOutputStream(dbFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+        }
+    }
+    fun openDatabase(readOnly: Boolean = true): SQLiteDatabase {
+        copyDatabaseIfNeeded()
+        val flags = if (readOnly) SQLiteDatabase.OPEN_READONLY else SQLiteDatabase.OPEN_READWRITE
+        val db = SQLiteDatabase.openDatabase(context.getDatabasePath(dbName).path, null, flags)
+
+        if (!readOnly) {
+            // Reasegurar tablas dinámicas
+            onCreate(db)
+        }
+
+        return db
+    }
     override fun onCreate(db: SQLiteDatabase) {
         // 🔹 Tabla de estudios
         db.execSQL("""
@@ -137,33 +166,6 @@ class ExamDatabaseHelper(private val context: Context) : SQLiteOpenHelper(
         """.trimIndent())
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Migraciones simples: aseguramos que todas las tablas existan
-        onCreate(db)
-    }
 
-    private fun copyDatabaseIfNeeded() {
-        val dbFile = context.getDatabasePath(dbName)
-        if (!dbFile.exists()) {
-            dbFile.parentFile?.mkdirs()
-            context.assets.open(dbName).use { input ->
-                FileOutputStream(dbFile).use { output ->
-                    input.copyTo(output)
-                }
-            }
-        }
-    }
 
-    fun openDatabase(readOnly: Boolean = true): SQLiteDatabase {
-        copyDatabaseIfNeeded()
-        val flags = if (readOnly) SQLiteDatabase.OPEN_READONLY else SQLiteDatabase.OPEN_READWRITE
-        val db = SQLiteDatabase.openDatabase(context.getDatabasePath(dbName).path, null, flags)
-
-        if (!readOnly) {
-            // Reasegurar tablas dinámicas
-            onCreate(db)
-        }
-
-        return db
-    }
 }

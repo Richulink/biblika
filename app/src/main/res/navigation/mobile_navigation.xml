@@ -6,9 +6,9 @@
     app:startDestination="@+id/nav_study">
 
     <fragment
-        android:id="@+id/nav_bible"
-        android:name="com.example.biblikalearn.ui.home.BibleFragment"
-        tools:layout="@layout/fragment_bible" />
+        android:id="@+id/nav_course"
+        android:name="com.example.biblikalearn.ui.courses.CoursesFragment"
+        tools:layout="@layout/fragment_courses" />
 
     <fragment
         android:id="@+id/nav_learn"
@@ -64,8 +64,6 @@
             app:argType="string"
             app:nullable="true" />
     </fragment>
-
-
 
 
 

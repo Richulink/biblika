@@ -1,0 +1,33 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+            <!-- 🔝 TOOLBAR -->
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/headerToolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="@android:color/transparent"
+                app:menu="@menu/menu_course"
+                app:navigationIcon="@drawable/ic_menu"
+                app:title="Mis cursos"
+                app:titleTextAppearance="@style/ToolbarTitleBoldCustomFont"
+                app:titleTextColor="@android:color/white"
+                app:subtitleTextColor="#DDFFFFFF"
+                app:layout_collapseMode="pin"/>
+
+
+    <!-- LISTA -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerCourses"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+
+        android:clipToPadding="false"
+        android:paddingBottom="24dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
+
+</LinearLayout>

@@ -13,14 +13,12 @@ import android.text.style.UnderlineSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.biblikalearn.R
 import com.example.biblikalearn.ui.data.StudySection
-import com.google.android.material.button.MaterialButton
 import java.util.Locale
 
 class SectionPageFragment : Fragment() {
@@ -28,6 +26,7 @@ class SectionPageFragment : Fragment() {
     private lateinit var section: StudySection
     private var onEdit: ((StudySection) -> Unit)? = null
     private var onDelete: ((StudySection) -> Unit)? = null
+    private lateinit var ttsHelper: TTSHelper
 
     // 👇 Instancia de TextToSpeech
     private var tts: TextToSpeech? = null
@@ -78,24 +77,8 @@ class SectionPageFragment : Fragment() {
         val btnPlay = view.findViewById<ImageButton>(R.id.btnPlay)
         val btnPause = view.findViewById<ImageButton>(R.id.btnPause)
 
-        btnPlay.setOnClickListener {
-            if (!isSpeaking) {
-                tts?.speak(contentView.text.toString(), TextToSpeech.QUEUE_FLUSH, null, null)
-                isSpeaking = true
-                btnPlay.visibility = View.GONE
-                btnPause.visibility = View.VISIBLE
-            }
-        }
+        ttsHelper = TTSHelper(requireContext(), btnPlay, btnPause, contentView)
 
-        // Botón Pause
-        btnPause.setOnClickListener {
-            if (isSpeaking) {
-                tts?.stop()
-                isSpeaking = false
-                btnPause.visibility = View.GONE
-                btnPlay.visibility = View.VISIBLE
-            }
-        }
 
         return view
     }

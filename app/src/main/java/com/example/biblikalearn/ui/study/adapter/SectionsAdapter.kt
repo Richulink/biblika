@@ -63,6 +63,7 @@ class SectionsAdapter(
 
         init {
 
+           /*
             itemView.setOnLongClickListener {
                 val section = getItem(bindingAdapterPosition)
                 if (section.id == -1) {
@@ -72,6 +73,7 @@ class SectionsAdapter(
                         headerContent.text.toString(),
                         date.text.toString(),
                         tags.text.toString(),
+
                         currentList.filter { it.id != -1 }
                     )
                     generator.generate()
@@ -93,6 +95,7 @@ class SectionsAdapter(
                 }
                 true
             }
+            */
 
 
         }

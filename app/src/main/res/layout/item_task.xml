@@ -17,10 +17,11 @@
 
     <ImageButton
         android:id="@+id/btnPin"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:background="@android:color/transparent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_rounded_button_2"
         android:contentDescription="Editar sección"
+        android:padding="5dp"
         android:src="@drawable/ic_pin"
         app:tint="?attr/primary" />
     <LinearLayout
@@ -44,6 +45,7 @@
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/textTaskTitle"
         android:textSize="12sp"
+        android:layout_gravity="center_vertical"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="texto de tarea"

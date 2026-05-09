@@ -30,7 +30,7 @@ class MainActivity : AppCompatActivity() {
 
         appBarConfiguration = AppBarConfiguration(
             setOf(
-                R.id.nav_bible,R.id.nav_study, R.id.nav_learn
+                R.id.nav_course,R.id.nav_study, R.id.nav_learn
             ), drawerLayout
         )
         navView.setupWithNavController(navController)
@@ -38,8 +38,8 @@ class MainActivity : AppCompatActivity() {
         // Configuración para que el drawer se dibuje por encima del status bar
         val window = this.window
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
+       window.statusBarColor = Color.TRANSPARENT
+     //   window.navigationBarColor = Color.TRANSPARENT
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

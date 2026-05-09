@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/translucin">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+        <ImageButton
+            android:id="@+id/btnCancelSection"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_close"
+            android:layout_gravity="end"
+            android:layout_marginEnd="10dp"
+            android:contentDescription="Cancelar"
+            />
+        <View
+            android:id="@+id/bottom_sheet_header"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"/>
+        <!-- TÍTULO -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nuevo curso"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="?attr/text_1"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- CURSO -->
+        <EditText
+            android:id="@+id/inputTitle"
+            android:hint="Título del curso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerStudies"
+            android:elevation="3dp"
+            android:background="@drawable/bg_rounded_10_stroke"
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:layout_marginTop="16dp"/>
+        <!-- GRUPO (se llena automático con días) -->
+
+
+        <!-- FECHA INICIO -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Desde: "
+            android:textStyle="bold"
+            android:textColor="?attr/text_1"
+            android:layout_marginTop="20dp"/>
+
+        <EditText
+            android:id="@+id/inputStart"
+            android:hint="Fecha inicio"
+            android:focusable="false"
+            android:clickable="true"
+            android:drawableEnd="@drawable/ic_calendar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            />
+
+        <!-- 👇 SELECTOR DE DÍAS -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Días de clase"
+            android:textStyle="bold"
+            android:textColor="?attr/text_1"
+            android:layout_marginTop="14dp"/>
+
+        <LinearLayout
+            android:id="@+id/containerDays"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="3dp"
+            android:background="@drawable/bg_rounded_10_stroke"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:layout_marginTop="6dp"/>
+
+        <!-- FECHA FIN -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hasta: "
+            android:textStyle="bold"
+            android:textColor="?attr/text_1"
+            android:layout_marginTop="20dp"/>
+        <EditText
+            android:id="@+id/inputEnd"
+            android:hint="Fecha fin"
+            android:focusable="false"
+            android:clickable="true"
+            android:drawableEnd="@drawable/ic_calendar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            />
+
+
+
+        <EditText
+            android:id="@+id/inputLocation"
+            android:hint="Lugar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            />
+
+        <EditText
+            android:id="@+id/inputGroup"
+            android:hint="Días seleccionados"
+            android:focusable="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"/>
+
+        <EditText
+            android:id="@+id/inputTime"
+            android:hint="Horario"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"/>
+
+        <!-- CAPACIDAD -->
+        <EditText
+            android:id="@+id/inputCapacity"
+            android:hint="Cupos (ej: 10)"
+            android:inputType="number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"/>
+        <!-- NOMBRE DEL LUGAR -->
+        <EditText
+            android:id="@+id/inputLocationName"
+            android:hint="Nombre (ej: Iglesia Central)"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"/>
+
+        <!-- DIRECCIÓN -->
+        <EditText
+            android:id="@+id/inputLocationAddress"
+            android:hint="Dirección (ej: Av. Siempre Viva 123)"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"/>
+
+        <!-- TIPO -->
+        <Spinner
+            android:id="@+id/inputLocationType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"/>
+
+        <!-- BOTÓN -->
+        <Button
+            android:id="@+id/btnSave"
+            android:text="Crear"
+            android:backgroundTint="@color/primary"
+            android:textColor="@color/white"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"/>
+
+    </LinearLayout>
+
+</ScrollView>

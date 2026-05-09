@@ -37,6 +37,8 @@ android {
 }
 
 dependencies {
+
+
     implementation 'jp.wasabeef:blurry:4.0.0'
     implementation 'jp.wasabeef:glide-transformations:4.3.0'
     // Glide básico (sin kapt)

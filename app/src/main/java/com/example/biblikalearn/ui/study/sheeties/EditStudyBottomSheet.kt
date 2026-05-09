@@ -16,24 +16,26 @@ class EditStudyBottomSheet(
     private val onSave: (Study) -> Unit
 ) : BottomSheetDialogFragment() {
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         val view = inflater.inflate(R.layout.fragment_edit_study_bottom_sheet, container, false)
 
         val editTitle = view.findViewById<TextInputEditText>(R.id.editStudyTitle)
         val editDescription = view.findViewById<TextInputEditText>(R.id.editStudyDescription)
-        val editTags = view.findViewById<TextInputEditText>(R.id.editStudyTags)
         val btnSave = view.findViewById<MaterialButton>(R.id.btnSaveStudy)
         val btnCancel = view.findViewById<MaterialButton>(R.id.btnCancel)
 
+        // Setear valores iniciales
         editTitle.setText(study.title)
         editDescription.setText(study.description)
-        editTags.setText(study.tags)
 
         btnSave.setOnClickListener {
             val updated = study.copy(
-                title = editTitle.text?.toString() ?: study.title,
-                description = editDescription.text?.toString(),
-                tags = editTags.text?.toString()
+                title = editTitle.text?.toString()?.trim().takeIf { it?.isNotEmpty() == true } ?: study.title,
+                description = editDescription.text?.toString()?.trim()
             )
             onSave(updated)
             dismiss()

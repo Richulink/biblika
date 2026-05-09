@@ -6,9 +6,9 @@
     <color name="background_light">#F3F3F6</color>
 
 
-    <color name="background_night">#000000</color>
-    <color name="background_custom_night">#1C1C1C</color>
-    <color name="background_custom_night_2">#373737</color>
+    <color name="background_night">#040305</color>
+    <color name="background_custom_night">#131215</color>
+    <color name="background_custom_night_2">#1E1C22</color>
 
 
 
@@ -19,7 +19,7 @@
     <color name="item_card_stroke_night">#31313A</color>
     <color name="item_card_inner_night">#252527</color>
 
-    <color name="item_card_stroke_light">#FFFFFF</color>
+    <color name="item_card_stroke_light">#A1A1A1</color>
     <color name="item_card_inner_light">#FCFCFC</color>
 
     <!--
@@ -51,9 +51,9 @@
 
 
     <color name="translucin_light">#8BDCDCDC</color>
-    <color name="translucin_light_2">#9CDCDCDC</color>
     <color name="translucin_night">#9E000000</color>
-    <color name="translucin_night_2">#D3000000</color>
+    <color name="translucin_light_2">#5EDCDCDC</color>
+    <color name="translucin_night_2">#57000000</color>
 
 
 
@@ -80,8 +80,8 @@
     <color name="memo_blue_gray">#607D8B</color>
 
     <color name="green">#00EE5F</color>
-    <color name="red_night">#E91E63</color>
-    <color name="red_light">#740E23</color>
+    <color name="red_night">#FB5050</color>
+    <color name="red_light">#CC0000</color>
 
 
     <color name="text_night">#FFFFFF</color>
@@ -97,10 +97,10 @@
     <color name="text_2_light">#151515</color>
 
     <color name="text_3_night">#959595</color>
-    <color name="text_3_light">#1B1A1A</color>
+    <color name="text_3_light">#333232</color>
 
-    <color name="text_4_night">#4E4E4E</color>
-    <color name="text_4_light">#8A8A8A</color>
+    <color name="text_4_night">#63CCCCCC</color>
+    <color name="text_4_light">#63515151</color>
 
     <color name="text_question_night">#E4D3FC</color>
     <color name="text_question_light">#1B1229</color>

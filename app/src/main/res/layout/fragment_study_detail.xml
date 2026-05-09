@@ -1,27 +1,38 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
-    android:background="?attr/background_fragment"
-    android:fitsSystemWindows="true"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/background_custom">
 
-    <!-- Toolbar fijo -->
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/headerToolbarDetail"
+    <!-- Separador superior    <View
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="?attr/background_fragment"
-        app:menu="@menu/menu_section"
-        android:gravity="start"
-        app:navigationIcon="@drawable/ic_menu"
-        app:titleTextAppearance="@style/ToolbarTitleStyle"
-        app:subtitleTextAppearance="@style/ToolbarSubtitleSmall"
-        />
+        android:layout_height="23dp"
+        android:background="?attr/background_custom"/> -->
 
-    <!-- Pager para portada + secciones -->
+
+    <!-- AppBar con Toolbar -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        >
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/headerToolbarDetail"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?attr/background_custom"
+            app:menu="@menu/menu_section"
+            app:navigationIcon="@drawable/ic_menu"
+            app:titleTextAppearance="@style/ToolbarTitleStyle"
+            app:subtitleTextAppearance="@style/ToolbarSubtitleSmall"
+            app:layout_scrollFlags="scroll|enterAlways"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Contenido scrollable -->
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPagerSections"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
-</LinearLayout>
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

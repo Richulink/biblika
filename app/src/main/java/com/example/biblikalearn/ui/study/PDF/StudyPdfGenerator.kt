@@ -4,21 +4,25 @@ import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.PathParser
 import com.example.biblikalearn.R
 import com.example.biblikalearn.ui.data.StudySection
+import com.example.biblikalearn.ui.study.data.CoverManager
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Calendar
@@ -29,223 +33,406 @@ class StudyPdfGenerator(
     private val studyDescription: String,
     private val studyDate: String,
     private val studyTags: String,
+    private val studyImageCover: Int?,
+    private val studyFontIndex: Int?,
+    private val studyFontSize: String?,
     private val sections: List<StudySection>
 ) {
-    // 🔹 Fuentes y color centralizados
-    private val fontSerif: Typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+
+    // =========================
+    // FUENTES
+    // =========================
+
+    private val fontCaveatBold: Typeface =
+        ResourcesCompat.getFont(context, R.font.caveat_bold)!!
+
     private val fontCinzelExtraBold: Typeface =
         ResourcesCompat.getFont(context, R.font.cinzel_extrabold)!!
+
     private val fontCinzelMedium: Typeface =
         ResourcesCompat.getFont(context, R.font.cinzel_medium)!!
-    private val studyColor: Int = Color.BLACK
 
-    // 🔹 Método auxiliar para cortar texto en líneas
-    private fun wrapTextLines(text: String, paint: Paint, maxWidth: Float): List<String> {
+    private val fontSerif: Typeface =
+        Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+
+    private val studyColor = Color.BLACK
+
+    // =========================
+    // HELPERS
+    // =========================
+
+    private fun getTitleTypeface(): Typeface {
+        return when (studyFontIndex ?: 0) {
+
+            0 -> fontCinzelExtraBold
+            1 -> fontCaveatBold
+            2 -> Typeface.DEFAULT_BOLD
+            3 -> Typeface.SANS_SERIF
+            4 -> Typeface.MONOSPACE
+
+            else -> fontCinzelExtraBold
+        }
+    }
+
+    private fun getTitleSize(): Float {
+
+        return when (studyFontSize ?: "medium") {
+
+            "small" -> 58f
+            "medium" -> 76f
+            "large" -> 92f
+
+            else -> 76f
+        }
+    }
+
+    private fun wrapTextLines(
+        text: String,
+        paint: Paint,
+        maxWidth: Float
+    ): List<String> {
+
         val lines = mutableListOf<String>()
+
         val words = text.split(" ")
+
         val sb = StringBuilder()
+
         var currentWidth = 0f
 
         for (word in words) {
+
             val wordWidth = paint.measureText("$word ")
+
             if (currentWidth + wordWidth > maxWidth) {
+
                 lines.add(sb.toString().trim())
+
                 sb.clear()
+
                 sb.append(word).append(" ")
+
                 currentWidth = wordWidth
+
             } else {
+
                 sb.append(word).append(" ")
+
                 currentWidth += wordWidth
             }
         }
+
         if (sb.isNotEmpty()) {
             lines.add(sb.toString().trim())
         }
+
         return lines
     }
 
+    private fun createPaint(): Paint {
 
-    // 🔹 Método principal para generar el PDF
+        return Paint().apply {
+
+            typeface = fontSerif
+
+            isAntiAlias = true
+
+            color = studyColor
+
+            textSkewX = 0f
+        }
+    }
+
+    // =========================
+    // GENERATE
+    // =========================
+
     fun generate() {
+
         val pdfDocument = PdfDocument()
+
         val paint = createPaint()
 
         val margin = 40f
         val bottomMargin = 40f
+
         var pageNumber = 1
 
-        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, pageNumber).create()
+        val pageInfo =
+            PdfDocument.PageInfo.Builder(595, 842, pageNumber).create()
+
         var page = pdfDocument.startPage(pageInfo)
+
         var canvas = page.canvas
 
         val pageWidth = pageInfo.pageWidth.toFloat()
+
         val pageHeight = pageInfo.pageHeight.toFloat()
+
         val maxWidth = pageWidth - (margin * 2)
 
-        var yPos = drawCover(
-            pdfDocument,
-            canvas,
-            paint,
-            pageInfo,
-            margin,
-            bottomMargin,
-            maxWidth,
-            pageHeight,
-            pageNumber
-        ) { newPage, newCanvas, newPageNumber ->
-            page = newPage
-            canvas = newCanvas
-            pageNumber = newPageNumber
-        }
+        drawCover(
+            canvas = canvas,
+            paint = paint,
+            pageInfo = pageInfo,
+            pageHeight = pageHeight
+        )
 
         pdfDocument.finishPage(page)
 
-        // 🔹 SECCIONES
+        // =========================
+        // SECCIONES
+        // =========================
+
         pageNumber++
-        val firstSecPageInfo = PdfDocument.PageInfo.Builder(595, 842, pageNumber).create()
+
+        val firstSecPageInfo =
+            PdfDocument.PageInfo.Builder(595, 842, pageNumber).create()
+
         var secPage = pdfDocument.startPage(firstSecPageInfo)
+
         var secCanvas = secPage.canvas
+
         var secY = margin + 80f
 
         val sectionIndex = mutableListOf<Pair<String, Int>>()
 
         val result = drawSections(
-            pdfDocument,
-            paint,
-            sections, // 👈 TU TIPO REAL
-            sectionIndex,
-            margin,
-            bottomMargin,
-            pageWidth,
-            pageHeight,
-            maxWidth,
-            secPage,
-            secCanvas,
-            secY,
-            pageNumber
+            pdfDocument = pdfDocument,
+            paint = paint,
+            sections = sections,
+            sectionIndex = sectionIndex,
+            margin = margin,
+            bottomMargin = bottomMargin,
+            pageWidth = pageWidth,
+            pageHeight = pageHeight,
+            maxWidth = maxWidth,
+            secPage = secPage,
+            secCanvas = secCanvas,
+            secYStart = secY,
+            pageNumberStart = pageNumber
         )
 
         secPage = result.page
-        secCanvas = result.canvas
-        secY = result.yPos
         pageNumber = result.pageNumber
 
         pdfDocument.finishPage(secPage)
 
-        // 🔹 ÍNDICE
-        drawIndex(pdfDocument, paint, sectionIndex, margin, pageWidth, pageNumber)
+        // =========================
+        // ÍNDICE
+        // =========================
 
-        // 🔹 GUARDAR
+        drawIndex(
+            pdfDocument = pdfDocument,
+            paint = paint,
+            sectionIndex = sectionIndex,
+            margin = margin,
+            pageWidth = pageWidth,
+            pageNumber = pageNumber
+        )
+
+        // =========================
+        // GUARDAR
+        // =========================
+
         saveAndOpen(pdfDocument)
     }
 
-    private fun createPaint(): Paint {
-        return Paint().apply {
-            typeface = fontSerif
-            isAntiAlias = true
-            color = studyColor
-            textSkewX = 0f
-        }
-    }
+    // =========================
+    // COVER
+    // =========================
 
     private fun drawCover(
-        pdfDocument: PdfDocument,
         canvas: Canvas,
         paint: Paint,
         pageInfo: PdfDocument.PageInfo,
-        margin: Float,
-        bottomMargin: Float,
-        maxWidth: Float,
-        pageHeight: Float,
-        pageNumber: Int,
-        onNewPage: (PdfDocument.Page, Canvas, Int) -> Unit
-    ): Float {
-
+        pageHeight: Float
+    ) {
         val pageWidth = pageInfo.pageWidth.toFloat()
-        var yPos = pageHeight / 2 - 60f
+        val centerX = pageWidth / 2f
 
-        // 🔹 Fecha
-        paint.textSize = 14f
-        paint.isFakeBoldText = false
-        canvas.drawText(studyDate, margin, margin + 40f, paint)
+        // =========================
+        // FONDO
+        // =========================
 
-        // 🔹 TÍTULO
-        paint.textSize = 28f
-        paint.isFakeBoldText = true
-        paint.typeface = fontCinzelExtraBold
+        val coverIndex = studyImageCover ?: 0
 
-        val titleLines = wrapTextLines(studyTitle, paint, maxWidth - margin * 2)
+        val drawableRes = CoverManager.getDrawableRes(coverIndex)
 
-        val lineHeight = 35f
-        val boxHeight = (titleLines.size * lineHeight) + 20f
+        val bitmap = BitmapFactory.decodeResource(
+            context.resources,
+            drawableRes
+        )
 
-        val boxTop = yPos
-        val boxBottom = boxTop + boxHeight
+        canvas.drawBitmap(
+            bitmap,
+            null,
+            Rect(0, 0, pageWidth.toInt(), pageHeight.toInt()),
+            null
+        )
 
-        // 🔹 Título alineado a la izquierda con margen uniforme
-        var textY = boxTop + lineHeight
+        // =========================
+        // ESTADO AISLADO DEL PAINT (CLAVE)
+        // =========================
+
+        val localPaint = Paint(paint).apply {
+            isAntiAlias = true
+            isUnderlineText = false
+            textSkewX = 0f
+        }
+
+        val textColor = if (coverIndex >= 13) Color.WHITE else Color.BLACK
+        localPaint.color = textColor
+
+        // =========================
+        // FONT DINÁMICA (RECONOCE CAMBIOS)
+        // =========================
+
+        localPaint.typeface = when (studyFontIndex ?: 0) {
+            0 -> fontCinzelExtraBold
+            1 -> fontCaveatBold
+            2 -> Typeface.DEFAULT_BOLD
+            3 -> Typeface.SANS_SERIF
+            4 -> Typeface.MONOSPACE
+            else -> fontCinzelExtraBold
+        }
+
+        localPaint.textSize = when (studyFontSize ?: "medium") {
+            "small" -> 58f
+            "medium" -> 76f
+            "large" -> 92f
+            else -> 76f
+        }
+
+        localPaint.letterSpacing =
+            if (studyFontIndex == 1) 0f else 0.05f
+
+        localPaint.isFakeBoldText = false
+
+        // =========================
+        // TÍTULO
+        // =========================
+
+        val titleLines = wrapTextLines(
+            studyTitle,
+            localPaint,
+            pageWidth - 160f
+        )
+
+        val titleBlockHeight =
+            titleLines.size * (localPaint.textSize + 8f)
+
+        var yPos = (pageHeight / 2f) - (titleBlockHeight / 2f)
+
         titleLines.forEach { line ->
-            val textX = margin
-            canvas.drawText(line, textX, textY, paint)
-            textY += lineHeight
+
+            val textWidth = localPaint.measureText(line)
+
+            canvas.drawText(
+                line,
+                centerX - (textWidth / 2f),
+                yPos,
+                localPaint
+            )
+
+            yPos += localPaint.textSize + 8f
         }
 
-        // Actualizar posición Y para lo que sigue
-        yPos = boxBottom + 20f
+        // =========================
+        // LINEA
+        // =========================
 
-        // 🔹 Descripción
-        paint.textSize = 20f
-        paint.isFakeBoldText = false
-        paint.typeface = fontSerif
+        yPos += 6f
 
-        wrapTextLines(studyDescription, paint, maxWidth - margin * 2).forEach {
-            canvas.drawText(it, margin, yPos, paint)
-            yPos += 26f
-        }
+        localPaint.strokeWidth = 1.5f
 
-        // 🔹 Tags (Autor)
-        // 🔹 Autor en la misma línea con "Por:" en negrita
-        paint.textSize = 14f
-        paint.isFakeBoldText = true              // 👈 activa negrita
-        paint.typeface = fontSerif
+        canvas.drawLine(
+            centerX - 70f,
+            yPos,
+            centerX + 70f,
+            yPos,
+            localPaint
+        )
 
-        val porText = "Por:"
-        canvas.drawText(porText, margin, yPos, paint)
+        // =========================
+        // DESCRIPCIÓN
+        // =========================
 
-// Autor en italic, dibujado a continuación
-        paint.textSize = 16f
-        paint.isFakeBoldText = false
-        paint.typeface = Typeface.create(fontSerif, Typeface.ITALIC)
+        yPos += 28f
 
-        val authorX = margin + paint.measureText(porText + " ") // 👈 posición después de "Por:"
-        canvas.drawText(studyTags, authorX, yPos, paint)
+        localPaint.textSize = 18f
+        localPaint.typeface = fontSerif
+        localPaint.letterSpacing = 0f
 
-// Avanza la posición vertical para lo que sigue
-        yPos += 22f
+        wrapTextLines(
+            studyDescription,
+            localPaint,
+            pageWidth - 200f
+        ).forEach { line ->
 
-       /*
-        paint.textSize = 16f
+            val textWidth = localPaint.measureText(line)
 
-        wrapTextLines(studyTags, paint, maxWidth - margin * 2).forEach {
-            canvas.drawText(it, margin, yPos, paint)
+            canvas.drawText(
+                line,
+                centerX - (textWidth / 2f),
+                yPos,
+                localPaint
+            )
+
             yPos += 22f
         }
-        */
 
-        // 🔹 Logo
-        val iconTop = pageHeight - 170f
-        drawBiblikaIcon(canvas, pageInfo, iconTop, 120f)
+        // =========================
+        // TAGS
+        // =========================
 
-        paint.textSize = 14f
-        paint.isFakeBoldText = true
-        val logoText = "Biblika Editorial"
-        val textX = (pageWidth - paint.measureText(logoText)) / 2
-        canvas.drawText(logoText, textX, pageHeight - 50f, paint)
+        yPos += 20f
 
-        return yPos
+        localPaint.textSize = 16f
+        localPaint.typeface = Typeface.create(fontSerif, Typeface.ITALIC)
+
+        val tagsWidth = localPaint.measureText(studyTags)
+
+        canvas.drawText(
+            studyTags,
+            centerX - (tagsWidth / 2f),
+            yPos,
+            localPaint
+        )
+
+        // =========================
+        // LOGO
+        // =========================
+
+        val circleRadius = 27f
+        val circleCenterY = pageHeight - 80f
+
+        val circlePaint = Paint().apply {
+            isAntiAlias = true
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+
+        canvas.drawCircle(centerX, circleCenterY, circleRadius, circlePaint)
+
+        val strokePaint = Paint().apply {
+            isAntiAlias = true
+            color = Color.LTGRAY
+            style = Paint.Style.STROKE
+            strokeWidth = 2f
+        }
+
+        canvas.drawCircle(centerX, circleCenterY, circleRadius, strokePaint)
+
+        val iconSize = 60f
+        val iconTop = circleCenterY - (iconSize / 2f)
+
+        drawBiblikaIcon(canvas, pageInfo, iconTop, iconSize)
     }
 
-
+    // =========================
+    // SECTIONS
+    // =========================
 
     private fun drawSections(
         pdfDocument: PdfDocument,
@@ -270,86 +457,182 @@ class StudyPdfGenerator(
 
         for (section in sections) {
 
-            sectionIndex.add(Pair(section.title ?: "", pageNumber))
+            sectionIndex.add(
+                Pair(
+                    section.title ?: "",
+                    pageNumber
+                )
+            )
 
-            // 🔹 Título
+            // =========================
+            // TITLE
+            // =========================
+
             paint.textSize = 18f
+
             paint.isFakeBoldText = true
+
             paint.typeface = fontCinzelMedium
 
-            wrapTextLines(section.title ?: "", paint, maxWidth).forEach {
+            wrapTextLines(
+                section.title ?: "",
+                paint,
+                maxWidth
+            ).forEach {
+
                 if (y + 30f > pageHeight - bottomMargin) {
+
                     pdfDocument.finishPage(page)
+
                     pageNumber++
 
-                    val newPageInfo = PdfDocument.PageInfo.Builder(595, 842, pageNumber).create()
+                    val newPageInfo =
+                        PdfDocument.PageInfo.Builder(
+                            595,
+                            842,
+                            pageNumber
+                        ).create()
+
                     page = pdfDocument.startPage(newPageInfo)
+
                     canvas = page.canvas
 
                     y = margin + 80f
                 }
 
-                val textWidth = paint.measureText(it)
-                val xPos = (pageWidth - textWidth) / 2
-                canvas.drawText(it, xPos, y, paint)
+                val textWidth =
+                    paint.measureText(it)
+
+                val xPos =
+                    (pageWidth - textWidth) / 2f
+
+                canvas.drawText(
+                    it,
+                    xPos,
+                    y,
+                    paint
+                )
+
                 y += 30f
             }
+
             y += 30f
 
-            // 🔹 Contenido
+            // =========================
+            // CONTENT
+            // =========================
+
             paint.textSize = 12f
+
             paint.isFakeBoldText = false
+
             paint.typeface = fontSerif
 
-            // 👇 Se parsea todo el contenido con etiquetas
-            val fragments = parseParagraphWithTags(section.content ?: "")
+            val fragments =
+                parseParagraphWithTags(
+                    section.content ?: ""
+                )
+
             var xPos = margin
 
             for (fragment in fragments) {
-                // Configurar estilo según fragmento
+
                 paint.typeface = when {
-                    fragment.bold && fragment.italic -> Typeface.create(fontSerif, Typeface.BOLD_ITALIC)
-                    fragment.bold -> Typeface.create(fontSerif, Typeface.BOLD)
-                    fragment.italic -> Typeface.create(fontSerif, Typeface.ITALIC)
+
+                    fragment.bold && fragment.italic ->
+                        Typeface.create(
+                            fontSerif,
+                            Typeface.BOLD_ITALIC
+                        )
+
+                    fragment.bold ->
+                        Typeface.create(
+                            fontSerif,
+                            Typeface.BOLD
+                        )
+
+                    fragment.italic ->
+                        Typeface.create(
+                            fontSerif,
+                            Typeface.ITALIC
+                        )
+
                     else -> fontSerif
                 }
-                paint.isUnderlineText = fragment.underline // 👈 activar/desactivar subrayado
 
-                // 👇 Respetar saltos de línea dentro del fragmento
-                val lines = fragment.text.split("\n")
+                paint.isUnderlineText =
+                    fragment.underline
+
+                val lines =
+                    fragment.text.split("\n")
+
                 for ((i, line) in lines.withIndex()) {
+
                     val words = line.split(" ")
+
                     for (word in words) {
-                        val wordWidth = paint.measureText("$word ")
+
+                        val wordWidth =
+                            paint.measureText("$word ")
+
                         if (xPos + wordWidth > margin + maxWidth) {
+
                             y += 20f
+
                             xPos = margin
                         }
 
                         if (y + 24f > pageHeight - bottomMargin) {
+
                             val pageLabel = "$pageNumber"
-                            val textWidth = paint.measureText(pageLabel)
-                            val centerX = (pageWidth - textWidth) / 2
-                            canvas.drawText(pageLabel, centerX, pageHeight - 20f, paint)
+
+                            val textWidth =
+                                paint.measureText(pageLabel)
+
+                            val centerX =
+                                (pageWidth - textWidth) / 2f
+
+                            canvas.drawText(
+                                pageLabel,
+                                centerX,
+                                pageHeight - 20f,
+                                paint
+                            )
 
                             pdfDocument.finishPage(page)
+
                             pageNumber++
 
-                            val newPageInfo = PdfDocument.PageInfo.Builder(595, 842, pageNumber).create()
+                            val newPageInfo =
+                                PdfDocument.PageInfo.Builder(
+                                    595,
+                                    842,
+                                    pageNumber
+                                ).create()
+
                             page = pdfDocument.startPage(newPageInfo)
+
                             canvas = page.canvas
 
                             y = margin + 60f
+
                             xPos = margin
                         }
 
-                        canvas.drawText("$word ", xPos, y, paint)
+                        canvas.drawText(
+                            "$word ",
+                            xPos,
+                            y,
+                            paint
+                        )
+
                         xPos += wordWidth
                     }
 
                     if (i < lines.lastIndex) {
-                        // 👈 si había un salto de línea explícito, bajar Y y resetear X
+
                         y += 20f
+
                         xPos = margin
                     }
                 }
@@ -358,36 +641,70 @@ class StudyPdfGenerator(
             y += 20f
         }
 
-        return SectionResult(page, canvas, y, pageNumber)
+        return SectionResult(
+            page,
+            canvas,
+            y,
+            pageNumber
+        )
     }
 
-    // 👇 Data class para representar fragmentos con estilo
+    // =========================
+    // TAG PARSER
+    // =========================
 
-    // 👇 Función que parsea un párrafo con etiquetas <b>, <i>, <b/>, <i/>
-    private fun parseParagraphWithTags(paragraph: String): List<StyledFragment> {
-        val fragments = mutableListOf<StyledFragment>()
-        val regex = Regex("(<b>|<i>|<u>|<b/>|<i/>|<u/>)")
-        val tokens = regex.split(paragraph)
-        val matches = regex.findAll(paragraph).map { it.value }.toList()
+    private fun parseParagraphWithTags(
+        paragraph: String
+    ): List<StyledFragment> {
+
+        val fragments =
+            mutableListOf<StyledFragment>()
+
+        val regex =
+            Regex("(<b>|<i>|<u>|<b/>|<i/>|<u/>)")
+
+        val tokens =
+            regex.split(paragraph)
+
+        val matches =
+            regex.findAll(paragraph)
+                .map { it.value }
+                .toList()
 
         var bold = false
         var italic = false
         var underline = false
+
         for ((index, token) in tokens.withIndex()) {
+
             if (token.isNotEmpty()) {
-                fragments.add(StyledFragment(token, bold, italic, underline))
+
+                fragments.add(
+                    StyledFragment(
+                        token,
+                        bold,
+                        italic,
+                        underline
+                    )
+                )
             }
+
             if (index < matches.size) {
+
                 when (matches[index]) {
+
                     "<b>" -> bold = true
                     "<b/>" -> bold = false
+
                     "<i>" -> italic = true
                     "<i/>" -> italic = false
+
                     "<u>" -> underline = true
                     "<u/>" -> underline = false
                 }
             }
         }
+
         return fragments
     }
 
@@ -398,6 +715,9 @@ class StudyPdfGenerator(
         val underline: Boolean = false
     )
 
+    // =========================
+    // INDEX
+    // =========================
 
     private fun drawIndex(
         pdfDocument: PdfDocument,
@@ -407,76 +727,155 @@ class StudyPdfGenerator(
         pageWidth: Float,
         pageNumber: Int
     ) {
-        val indexPageInfo = PdfDocument.PageInfo.Builder(595, 842, pageNumber + 1).create()
-        val page = pdfDocument.startPage(indexPageInfo)
+
+        val indexPageInfo =
+            PdfDocument.PageInfo.Builder(
+                595,
+                842,
+                pageNumber + 1
+            ).create()
+
+        val page =
+            pdfDocument.startPage(indexPageInfo)
+
         val canvas = page.canvas
 
         var y = 50f
 
         paint.textSize = 18f
+
         paint.isFakeBoldText = true
+
         paint.typeface = fontSerif
-        canvas.drawText("Índice", margin, y, paint)
+
+        canvas.drawText(
+            "Índice",
+            margin,
+            y,
+            paint
+        )
 
         y += 30f
 
         paint.textSize = 14f
+
         paint.isFakeBoldText = false
 
         sectionIndex.forEach { (title, pageNum) ->
-            wrapTextLines("pág. $pageNum $title .......... ", paint, pageWidth - (margin * 2))
-                .forEach {
-                    canvas.drawText(it, margin, y, paint)
-                    y += 20f
-                }
+
+            wrapTextLines(
+                "pág. $pageNum $title .......... ",
+                paint,
+                pageWidth - (margin * 2)
+            ).forEach {
+
+                canvas.drawText(
+                    it,
+                    margin,
+                    y,
+                    paint
+                )
+
+                y += 20f
+            }
         }
 
         pdfDocument.finishPage(page)
     }
 
+    // =========================
+    // SAVE
+    // =========================
 
-    private fun saveAndOpen(pdfDocument: PdfDocument) {
-        val safeTitle = studyTitle.replace("[^a-zA-Z0-9_\\- ]".toRegex(), "_")
+    private fun saveAndOpen(
+        pdfDocument: PdfDocument
+    ) {
+
+        val safeTitle =
+            studyTitle.replace(
+                "[^a-zA-Z0-9_\\- ]".toRegex(),
+                "_"
+            )
+
         val fileName = "$safeTitle.pdf"
+
         var uri: Uri? = null
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+
             val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+
+                put(
+                    MediaStore.MediaColumns.DISPLAY_NAME,
+                    fileName
+                )
+
+                put(
+                    MediaStore.MediaColumns.MIME_TYPE,
+                    "application/pdf"
+                )
+
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS
+                )
             }
 
-            uri = context.contentResolver.insert(
-                MediaStore.Files.getContentUri("external"),
-                values
-            )
+            uri =
+                context.contentResolver.insert(
+                    MediaStore.Files.getContentUri("external"),
+                    values
+                )
 
             uri?.let {
-                context.contentResolver.openOutputStream(it)?.use { out ->
-                    pdfDocument.writeTo(out)
-                }
+
+                context.contentResolver
+                    .openOutputStream(it)
+                    ?.use { out ->
+
+                        pdfDocument.writeTo(out)
+                    }
             }
 
         } else {
+
             val file = File(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS
+                ),
                 fileName
             )
+
             uri = Uri.fromFile(file)
-            pdfDocument.writeTo(FileOutputStream(file))
+
+            pdfDocument.writeTo(
+                FileOutputStream(file)
+            )
         }
 
         pdfDocument.close()
 
         uri?.let {
+
             val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(it, "application/pdf")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+                setDataAndType(
+                    it,
+                    "application/pdf"
+                )
+
+                addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
             }
+
             context.startActivity(intent)
         }
     }
+
+    // =========================
+    // RESULT
+    // =========================
 
     private data class SectionResult(
         val page: PdfDocument.Page,
@@ -484,6 +883,11 @@ class StudyPdfGenerator(
         val yPos: Float,
         val pageNumber: Int
     )
+
+    // =========================
+    // ICON
+    // =========================
+
 
 
     private fun drawBiblikaIcon(
